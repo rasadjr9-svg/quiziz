@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kuis Interaktif | Tindakan, Motif & Prinsip Ekonomi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0a0f1c 0%, #0c1222 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* background bintang animasi */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(80, 150, 255, 0.08), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .quiz-wrapper {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(15, 25, 45, 0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 56px;
+            padding: 1rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(80, 150, 255, 0.2);
+            z-index: 2;
+        }
+
+        .quiz-card {
+            background: #0f172ad9;
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(80, 180, 255, 0.3);
+        }
+
+        /* header progress */
+        .quiz-header {
+            padding: 1.2rem 1.8rem;
+            background: rgba(15, 30, 55, 0.7);
+            border-bottom: 1px solid rgba(80, 150, 255, 0.3);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #a0c4ff;
+            text-shadow: 0 0 3px rgba(80, 150, 255, 0.5);
+        }
+
+        .progress-bar-container {
+            background: #1e2a3e;
+            border-radius: 30px;
+            height: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa, #3b82f6);
+            width: 0%;
+            height: 100%;
+            transition: width 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border-radius: 30px;
+            box-shadow: 0 0 8px #3b82f6;
+        }
+
+        /* area soal dengan animasi fade */
+        .question-area {
+            padding: 2rem 2rem 1.8rem;
+            animation: fadeSlide 0.4s ease-out;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-text {
+            font-size: 1.55rem;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+            color: #f0f4ff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            letter-spacing: -0.2px;
+        }
+
+        /* opsi jawaban besar dengan efek neon */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-btn {
+            background: rgba(30, 45, 70, 0.7);
+            border: 1.5px solid rgba(59, 130, 246, 0.4);
+            border-radius: 28px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #e2e8ff;
+            backdrop-filter: blur(4px);
+        }
+
+        .option-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            transform: translateX(8px);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+        }
+
+        /* radio kotak dengan efek menyala */
+        .option-radio {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #5f8fd9;
+            border-radius: 8px;
+            background: #0f172a;
+            cursor: pointer;
+            position: relative;
+            transition: 0.15s;
+            flex-shrink: 0;
+        }
+        .option-radio:checked {
+            background-color: #3b82f6;
+            border-color: #60a5fa;
+            box-shadow: 0 0 10px #3b82f6;
+        }
+        .option-radio:checked::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 13px;
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* navigasi tombol glow */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .nav-btn {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #1e2a44;
+            color: #bbd7ff;
+            border: 1px solid #3b82f640;
+        }
+        .nav-btn-primary {
+            background: linear-gradient(95deg, #2563eb, #3b82f6);
+            color: white;
+            box-shadow: 0 0 12px #3b82f6;
+            border: none;
+        }
+        .nav-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px #3b82f6;
+            background: linear-gradient(95deg, #1d4ed8, #3b82f6);
+        }
+        .nav-btn:active {
+            transform: translateY(2px);
+        }
+
+        /* score panel */
+        .score-panel {
+            background: rgba(15, 30, 55, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1rem 2rem 1.8rem;
+            border: 1px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            animation: fadeSlide 0.4s ease;
+        }
+        .score-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5f0ff, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 5px #3b82f6;
+        }
+        .feedback {
+            font-size: 1rem;
+            margin-top: 10px;
+            color: #cbd5ff;
+        }
+        .reset-final-btn {
+            background: #2d3a5e;
+            border: none;
+            padding: 0.7rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-top: 1.2rem;
+            cursor: pointer;
+            color: #e0f0ff;
+            transition: 0.2s;
+        }
+        .reset-final-btn:hover {
+            background: #3b82f6;
+            box-shadow: 0 0 12px #3b82f6;
+            color: white;
+        }
+
+        /* footer pembuat */
+        .creator-section {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.8rem 1.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(59, 130, 246, 0.3);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            font-weight: 500;
+            color: #88b0e0;
+        }
+        .creator-section span {
+            font-weight: 700;
+            color: #60a5fa;
+            letter-spacing: 0.5px;
+        }
+        .creator-names {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+        }
+        .creator-names i {
+            margin-right: 4px;
+            color: #3b82f6;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-wrapper { padding: 0.5rem; }
+            .question-area { padding: 1.5rem; }
+            .question-text { font-size: 1.2rem; }
+            .option-btn { padding: 0.8rem 1rem; font-size: 0.85rem; }
+            .nav-btn { padding: 0.6rem 1.2rem; }
+            .creator-section { flex-direction: column; gap: 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper">
+    <div class="quiz-card">
+        <div class="quiz-header">
+            <div class="progress-info">
+                <span><i class="fas fa-gem"></i> Soal <span id="currentQNumber">1</span> / <span id="totalQ">15</span></span>
+                <span id="answeredBadge"><i class="fas fa-check-circle"></i> Terjawab: <span id="answeredCount">0</span></span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        <div id="dynamicContent"></div>
+        <div class="creator-section">
+            <span><i class="fas fa-code-branch"></i> PEMBUAT:</span>
+            <div class="creator-names">
+                <i class="fas fa-user-astronaut"></i> Muzzakki &nbsp;|&nbsp;
+                <i class="fas fa-user-ninja"></i> Gustian &nbsp;|&nbsp;
+                <i class="fas fa-user-robot"></i> Raka &nbsp;|&nbsp;
+                <i class="fas fa-user-secret"></i> Haikal &nbsp;|&nbsp;
+                <i class="fas fa-user-edit"></i> Ezi &nbsp;|&nbsp;
+                <i class="fas fa-user-tie"></i> Forza &nbsp;|&nbsp;
+                <i class="fas fa-user-graduate"></i> Rasyad
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data soal (15 pertanyaan)
+    const questions = [
+        { text: "Berikut ini yang merupakan contoh tindakan ekonomi rasional adalah…", options: ["A. Membeli karena iklan tanpa kebutuhan", "B. Membandingkan harga di beberapa toko", "C. Habiskan uang untuk mainan", "D. Beli termahal agar bergengsi"], correct: "B" },
+        { text: "“Ismail diberi uang, ia bisa membeli buku atau gim. Ia memilih buku karena lebih berguna.” Tindakan Ismail menunjukkan…", options: ["A. Konsumtif", "B. Rasional", "C. Emosional", "D. Boros"], correct: "B" },
+        { text: "Motif ekonomi adalah…", options: ["A. Hasil kegiatan produksi", "B. Dorongan melakukan tindakan ekonomi", "C. Cara memenuhi kebutuhan sebanyaknya", "D. Pedoman distribusi"], correct: "B" },
+        { text: "Tujuan utama produsen melakukan produksi adalah…", options: ["A. Kepuasan batin", "B. Keuntungan sebesar-besarnya", "C. Menghabiskan bahan baku", "D. Mengurangi pesaing"], correct: "B" },
+        { text: "Prinsip ekonomi dalam produksi berarti…", options: ["A. Hasil banyak biaya tinggi", "B. Biaya tertentu untuk hasil maksimal", "C. Utamakan jumlah tanpa kualitas", "D. Perpanjang waktu tanpa perhitungan"], correct: "B" },
+        { text: "Dalam prinsip ekonomi konsumsi, konsumen sebaiknya…", options: ["A. Beli tanpa prioritas", "B. Gunakan sumber daya yang dimiliki dulu", "C. Beli sebanyak mungkin", "D. Abaikan kualitas"], correct: "B" },
+        { text: "Berikut yang termasuk motif ekonomi adalah…", options: ["A. Memenuhi kebutuhan & kesejahteraan", "B. Membuang barang layak pakai", "C. Produksi tanpa perhitungan", "D. Abaikan misi sosial"], correct: "A" },
+        { text: "Prinsip distribusi yang tepat adalah barang sampai ke konsumen dengan…", options: ["A. Jumlah, mutu, waktu tepat & biaya tertentu", "B. Jumlah banyak meski terlambat", "C. Mutu rendah biaya tinggi", "D. Waktu lama biaya membengkak"], correct: "A" },
+        { text: "Contoh penerapan prinsip ekonomi dalam konsumsi adalah…", options: ["A. Beli karena teman juga beli", "B. Menyusun skala prioritas sebelum belanja", "C. Beli semua diskon tanpa hitungan", "D. Pinjam uang untuk barang mewah"], correct: "B" },
+        { text: "Keterkaitan tindakan, motif, dan prinsip ekonomi (Bagan 7.1) adalah…", options: ["A. Motif → Tindakan → Prinsip", "B. Prinsip → Tindakan → Motif", "C. Tindakan → Prinsip → Motif", "D. Motif → Prinsip → Tindakan"], correct: "A" },
+        { text: "Contoh motif ekonomi untuk memperoleh kekuasaan ekonomi adalah…", options: ["A. Petani menanam untuk keluarga", "B. Pengusaha buka cabang kuasai pasar", "C. Ibu beli beras karena murah", "D. Anak bantu orang tua tanpa imbalan"], correct: "B" },
+        { text: "Memperhatikan lokasi produksi bertujuan agar…", options: ["A. Biaya angkut & distribusi tidak membengkak", "B. Pabrik terlihat megah", "C. Karyawan kerja santai", "D. Produk cepat rusak"], correct: "A" },
+        { text: "Contoh prinsip ekonomi dalam distribusi (ikan dari pesisir ke pegunungan) adalah…", options: ["A. Pilih transportasi tepat agar ikan baik & biaya tertentu", "B. Simpan ikan sebanyak mungkin tanpa perhitungan", "C. Jual harga setinggi mungkin", "D. Tidak peduli mutu"], correct: "A" },
+        { text: "Strategi pembelian yang tepat sesuai prinsip ekonomi adalah…", options: ["A. Cari produsen dengan harga rendah & kualitas baik", "B. Beli termahal tanpa banding", "C. Hanya dari satu toko", "D. Beli karena diskon besar tanpa pikir"], correct: "A" },
+        { text: "Yang BUKAN merupakan prinsip ekonomi dalam konsumsi adalah…", options: ["A. Menyusun skala prioritas", "B. Menghemat sumber daya yang dimiliki", "C. Membeli barang mewah tanpa perencanaan", "D. Strategi pembelian efisien"], correct: "C" }
+    ];
+
+    const totalSoal = questions.length;
+    let currentIndex = 0;
+    let userAnswers = new Array(totalSoal).fill(null);
+    let quizFinished = false;
+
+    const dynamicDiv = document.getElementById('dynamicContent');
+    const currentQNumberSpan = document.getElementById('currentQNumber');
+    const totalQSpan = document.getElementById('totalQ');
+    const answeredCountSpan = document.getElementById('answeredCount');
+    const progressFill = document.getElementById('progressFill');
+
+    totalQSpan.innerText = totalSoal;
+
+    function updateMeta() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        answeredCountSpan.innerText = answered;
+        const percent = (answered / totalSoal) * 100;
+        progressFill.style.width = `${percent}%`;
+        currentQNumberSpan.innerText = currentIndex + 1;
+    }
+
+    function renderCurrentQuestion() {
+        if (quizFinished) {
+            renderScorePage();
+            return;
+        }
+        const q = questions[currentIndex];
+        const currentAnswer = userAnswers[currentIndex];
+        
+        let optionsHtml = '';
+        q.options.forEach(opt => {
+            const letter = opt.charAt(0);
+            const isChecked = (currentAnswer === letter);
+            optionsHtml += `
+                <label class="option-btn" data-value="${letter}">
+                    <input type="radio" name="question" value="${letter}" class="option-radio" ${isChecked ? 'checked' : ''}>
+                    <span>${opt}</span>
+                </label>
+            `;
+        });
+
+        const navButtons = `
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" ${currentIndex === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                    <i class="fas fa-arrow-left"></i> Sebelumnya
+                </button>
+                ${currentIndex === totalSoal - 1 ? 
+                    `<button class="nav-btn nav-btn-primary" id="submitFinalBtn"><i class="fas fa-check-double"></i> Selesai & Lihat Skor</button>` :
+                    `<button class="nav-btn nav-btn-primary" id="nextBtn">Selanjutnya <i class="fas fa-arrow-right"></i></button>`
+                }
+            </div>
+        `;
+
+        const html = `
+            <div class="question-area">
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid" id="optionsGrid">
+                    ${optionsHtml}
+                </div>
+                ${navButtons}
+            </div>
+        `;
+        dynamicDiv.innerHTML = html;
+
+        // Event radio
+        const radioBtns = document.querySelectorAll('input[name="question"]');
+        radioBtns.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const selectedVal = radio.value;
+                userAnswers[currentIndex] = selectedVal;
+                updateMeta();
+            });
+        });
+
+        // Event label
+        const optionLabels = document.querySelectorAll('.option-btn');
+        optionLabels.forEach(label => {
+            label.addEventListener('click', (e) => {
+                const radioInside = label.querySelector('input[type="radio"]');
+                if (radioInside && !radioInside.checked) {
+                    radioInside.checked = true;
+                    const changeEvent = new Event('change', { bubbles: true });
+                    radioInside.dispatchEvent(changeEvent);
+                }
+            });
+        });
+
+        // Navigasi
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitFinal = document.getElementById('submitFinalBtn');
+        
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    renderCurrentQuestion();
+                    updateMeta();
+                }
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < totalSoal - 1) {
+                    currentIndex++;
+                    renderCurrentQuestion();
+                    updateMeta();
+                }
+            });
+        }
+        if (submitFinal) {
+            submitFinal.addEventListener('click', () => {
+                const selectedRadio = document.querySelector('input[name="question"]:checked');
+                if (selectedRadio) {
+                    userAnswers[currentIndex] = selectedRadio.value;
+                    updateMeta();
+                }
+                quizFinished = true;
+                renderCurrentQuestion();
+            });
+        }
+    }
+
+    function calculateScore() {
+        let correct = 0;
+        for (let i = 0; i < totalSoal; i++) {
+            if (userAnswers[i] && userAnswers[i] === questions[i].correct) {
+                correct++;
+            }
+        }
+        return correct;
+    }
+
+    function renderScorePage() {
+        const correct = calculateScore();
+        const total = totalSoal;
+        let feedbackMsg = '';
+        if (correct === total) feedbackMsg = '🏆 Sempurna! Penguasaan materi sangat mengagumkan! 🎉';
+        else if (correct >= 12) feedbackMsg = '🌟 Hebat! Hampir sempurna. Sedikit lagi!';
+        else if (correct >= 8) feedbackMsg = '📚 Cukup, tingkatkan dengan belajar lebih giat.';
+        else feedbackMsg = '📖 Pelajari ulang materi tindakan, motif, dan prinsip ekonomi.';
+        
+        dynamicDiv.innerHTML = `
+            <div class="score-panel">
+                <div class="score-number">${correct} / ${total}</div>
+                <div class="feedback">${feedbackMsg}</div>
+                <button class="reset-final-btn" id="restartQuizBtn"><i class="fas fa-sync-alt"></i> Kerjakan Ulang</button>
+            </div>
+            <div style="padding: 0 1.5rem 1.5rem; text-align: center;">
+                <small style="color:#99bbff;">✨ Terima kasih telah mengerjakan kuis ✨</small>
+            </div>
+        `;
+        const restartBtn = document.getElementById('restartQuizBtn');
+        if (restartBtn) {
+            restartBtn.addEventListener('click', () => {
+                userAnswers = new Array(totalSoal).fill(null);
+                currentIndex = 0;
+                quizFinished = false;
+                updateMeta();
+                renderCurrentQuestion();
+            });
+        }
+    }
+
+    function init() {
+        updateMeta();
+        renderCurrentQuestion();
+    }
+    init();
+</script>
+</body>
+</html>
